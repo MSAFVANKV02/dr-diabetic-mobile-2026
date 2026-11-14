@@ -46,13 +46,13 @@ export function CustomSelectField<F extends FieldValues>(props: {
               {props.required && <Text className="text-red-500"> *</Text>}
             </Text>
 
-            <View
-              className={cn(
-                "overflow-hidden rounded-xl border border-slate-300 bg-white",
-                fieldState.error && "border-red-500",
-              )}
-            >
-              {Picker ? (
+            {Picker ? (
+              <View
+                className={cn(
+                  "overflow-hidden rounded-xl border border-slate-300 bg-white",
+                  fieldState.error && "border-red-500",
+                )}
+              >
                 <Picker
                   enabled={!props.disabled}
                   selectedValue={field.value}
@@ -68,12 +68,53 @@ export function CustomSelectField<F extends FieldValues>(props: {
                     />
                   ))}
                 </Picker>
-              ) : (
-                <Text className="p-4 text-sm text-red-500">
-                  Select picker is unavailable in this app build.
-                </Text>
-              )}
-            </View>
+              </View>
+            ) : (
+              <Dropdown
+                style={{
+                  borderWidth: 1,
+                  borderColor: fieldState.error ? "#ef4444" : "#cbd5e1",
+                  borderRadius: 12,
+                  minHeight: 48,
+                  paddingHorizontal: 14,
+                  backgroundColor: "#ffffff",
+                }}
+                placeholderStyle={{
+                  color: "#94a3b8",
+                  fontSize: 14,
+                }}
+                selectedTextStyle={{
+                  color: "#0f172a",
+                  fontSize: 14,
+                  fontWeight: "500",
+                }}
+                containerStyle={{
+                  borderRadius: 14,
+                  overflow: "hidden",
+                  backgroundColor: "#ffffff",
+                  shadowColor: "#000",
+                  shadowOffset: { width: 0, height: 4 },
+                  shadowOpacity: 0.1,
+                  shadowRadius: 8,
+                  elevation: 5,
+                }}
+                itemTextStyle={{
+                  fontSize: 14,
+                  color: "#1e293b",
+                }}
+                activeColor="#f0fdfa"
+                data={props.options}
+                labelField="label"
+                valueField="value"
+                placeholder={props.placeholder ?? "Select"}
+                value={field.value}
+                disable={props.disabled}
+                onChange={(item) => field.onChange(item.value)}
+                renderRightIcon={() => (
+                  <ChevronDown size={18} color="#64748B" />
+                )}
+              />
+            )}
 
             {fieldState.error?.message && (
               <Text className="text-xs text-red-500">

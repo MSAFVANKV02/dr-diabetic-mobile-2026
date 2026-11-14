@@ -7,9 +7,9 @@ import { Alert, ScrollView, View } from "react-native";
 import { GlucoActiveSummaryCard } from "./GlucoActiveSummaryCard";
 
 import {
-    GlucoFormValues,
-    GlucoRecord,
-    INITIAL_DUMMY_GLUCO_DATA,
+  GlucoFormValuesType,
+  GlucoRecord,
+  INITIAL_DUMMY_GLUCO_DATA,
 } from "@/schema/glucometer-schema";
 import { GlucoEntryModalForm } from "./create/GlucoEntryModalForm";
 import { GlucoMeterHeader } from "./GlucoMeterHeader";
@@ -90,20 +90,33 @@ const GlucoMeterPage = () => {
   };
 
   // Handle Create / Update Submit from CommonForm
-  const handleFormSubmit = (values: GlucoFormValues) => {
-    const formattedDate =
-      values.date instanceof Date
+  const handleFormSubmit = (values: GlucoFormValuesType) => {
+    const formattedDate = values.date
+      ? values.date instanceof Date
         ? format(values.date, "yyyy-MM-dd")
-        : String(values.date);
+        : String(values.date)
+      : todayDate;
+
+    const parsedGlucose =
+      values.glucoseValue && !isNaN(Number(values.glucoseValue))
+        ? Number(values.glucoseValue)
+        : 110;
+
+    const timeStr =
+      values.time && values.time.trim().length > 0
+        ? values.time
+        : format(new Date(), "hh:mm a");
+
+    const periodVal = (values.period as any) || "fasting";
 
     if (isEdit && editingRecord) {
       const updatedItem: GlucoRecord = {
         ...editingRecord,
-        glucoseValue: Number(values.glucoseValue),
+        glucoseValue: parsedGlucose,
         date: formattedDate,
-        time: values.time,
-        period: values.period,
-        notes: values.notes,
+        time: timeStr,
+        period: periodVal,
+        notes: values.notes || "",
       };
 
       setRecords((prev) =>
@@ -117,11 +130,11 @@ const GlucoMeterPage = () => {
     } else {
       const newItem: GlucoRecord = {
         id: `g-${Date.now()}`,
-        glucoseValue: Number(values.glucoseValue),
+        glucoseValue: parsedGlucose,
         date: formattedDate,
-        time: values.time,
-        period: values.period,
-        notes: values.notes,
+        time: timeStr,
+        period: periodVal,
+        notes: values.notes || "",
       };
 
       setRecords((prev) => [newItem, ...prev]);

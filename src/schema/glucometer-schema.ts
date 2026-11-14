@@ -14,24 +14,25 @@ export type GlucoSlotType = (typeof GLUCO_SLOTS)[number]["value"];
 export const glucoFormSchema = z.object({
   glucoseValue: z
     .union([z.string(), z.number()])
-    .transform((val) => String(val).trim())
-    .refine((val) => val.length > 0 && !isNaN(Number(val)), {
-      message: "Please enter a valid glucose reading",
-    })
-    .refine((val) => Number(val) >= 30 && Number(val) <= 600, {
-      message: "Reading must be between 30 and 600 mg/dL",
-    }),
-  date: z.any().refine((val) => Boolean(val), {
-    message: "Date is required",
-  }),
-  time: z.string().min(1, "Time is required (e.g., 07:30 AM)"),
-  period: z.enum(["fasting", "morning", "noon", "evening", "night"], {
-    message: "Please select a testing period",
-  }),
+    .optional()
+    .transform((val) =>
+      val !== undefined && val !== null ? String(val).trim() : "",
+    )
+    .refine(
+      (val) =>
+        !val ||
+        (!isNaN(Number(val)) && Number(val) >= 0 && Number(val) <= 1000),
+      {
+        message: "Reading must be a valid number",
+      },
+    ),
+  date: z.any().optional(),
+  time: z.string().optional(),
+  period: z.string().optional(),
   notes: z.string().optional(),
 });
 
-export type GlucoFormValues = z.infer<typeof glucoFormSchema>;
+export type GlucoFormValuesType = z.infer<typeof glucoFormSchema>;
 
 export interface GlucoRecord {
   id: string;

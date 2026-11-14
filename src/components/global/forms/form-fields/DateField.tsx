@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, TouchableOpacity } from "react-native";
+import { View, Text, TouchableOpacity, TextInput } from "react-native";
 import {
   Control,
   Controller,
@@ -53,40 +53,53 @@ export function DateField<F extends FieldValues>({
               {required && <Text className="text-red-500"> *</Text>}
             </Text>
 
-            <TouchableOpacity
-              disabled={disabled}
-              onPress={() => setOpen(true)}
-              className={cn(
-                "h-12 justify-center rounded-xl border border-slate-300 bg-white px-4",
-                inputClassName,
-              )}
-            >
-              <Text>
-                {field.value
-                  ? new Date(field.value).toLocaleDateString()
-                  : "Select Date"}
-              </Text>
-            </TouchableOpacity>
+            {DateTimePicker ? (
+              <>
+                <TouchableOpacity
+                  disabled={disabled}
+                  onPress={() => setOpen(true)}
+                  className={cn(
+                    "h-12 justify-center rounded-xl border border-slate-300 bg-white px-4",
+                    inputClassName,
+                  )}
+                >
+                  <Text className="text-sm text-slate-800">
+                    {field.value
+                      ? new Date(field.value).toLocaleDateString()
+                      : "Select Date"}
+                  </Text>
+                </TouchableOpacity>
 
-            {open && DateTimePicker && (
-              <DateTimePicker
-                value={field.value ? new Date(field.value) : new Date()}
-                mode="date"
-                display="default"
-                onChange={(_: unknown, selectedDate?: Date) => {
-                  setOpen(false);
-
-                  if (selectedDate) {
-                    field.onChange(selectedDate);
-                  }
-                }}
+                {open && (
+                  <DateTimePicker
+                    value={field.value ? new Date(field.value) : new Date()}
+                    mode="date"
+                    display="default"
+                    onChange={(_: unknown, selectedDate?: Date) => {
+                      setOpen(false);
+                      if (selectedDate) {
+                        field.onChange(selectedDate);
+                      }
+                    }}
+                  />
+                )}
+              </>
+            ) : (
+              <TextInput
+                editable={!disabled}
+                value={
+                  (field.value as any) instanceof Date
+                    ? (field.value as Date).toISOString().split("T")[0]
+                    : String(field.value || "")
+                }
+                onChangeText={field.onChange}
+                placeholder="YYYY-MM-DD"
+                placeholderTextColor="#94A3B8"
+                className={cn(
+                  "h-12 rounded-xl border border-slate-300 bg-white px-4 text-sm text-slate-800",
+                  inputClassName,
+                )}
               />
-            )}
-
-            {open && !DateTimePicker && (
-              <Text className="text-xs text-red-500">
-                Date picker is unavailable in this app build.
-              </Text>
             )}
 
             {fieldState.error?.message && (

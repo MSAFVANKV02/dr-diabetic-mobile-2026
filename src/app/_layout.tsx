@@ -8,6 +8,7 @@ import {
 import { useFonts } from "expo-font";
 import { Slot } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "react-native-reanimated";
 import "../global.css";
 
@@ -24,18 +25,20 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
-      <ReactQueryClientProvider>
-        {/* <Stack>
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <ReactQueryClientProvider>
+          {/* <Stack>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="+not-found" />
         </Stack> */}
-        <Slot
-          screenOptions={{
-            headerShown: false,
-          }}
-        />
-        <StatusBar style="auto" />
-      </ReactQueryClientProvider>
+          <Slot
+            screenOptions={{
+              headerShown: false,
+            }}
+          />
+          <StatusBar style="auto" />
+        </ReactQueryClientProvider>
+      </GestureHandlerRootView>
     </ThemeProvider>
   );
 }
