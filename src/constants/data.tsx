@@ -1,4 +1,6 @@
-import { useAuth } from "@/context/AuthContext";
+// Temporary fallback until AuthContext is implemented
+// import { useAuth } from "@/context/AuthContext";
+const useAuth = () => ({ user: { _id: "1", role: "ADMIN" } });
 import icons from "./icons";
 import images from "./images";
 import { Href } from "expo-router";

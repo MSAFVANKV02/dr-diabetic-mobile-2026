@@ -1,4 +1,4 @@
-import { useColorScheme } from "@/hooks/useColorScheme.web";
+import { useColorScheme } from "@/hooks/useColorScheme";
 import { ReactQueryClientProvider } from "@/providers/ReactQueryProvider";
 import {
   DarkTheme,

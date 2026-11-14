@@ -58,12 +58,12 @@ const AppTabs = () => {
         }}
       />
       <Tabs.Screen
-        name="job-cards"
+        name="gluco-meter"
         options={{
-          title: "Jobs",
+          title: "Gluco Meter",
           headerShown: false,
           tabBarIcon: ({ focused }) => (
-            <TabIcon focused={focused} icon={icons.info} title="Job Cards" />
+            <TabIcon focused={focused} icon={icons.info} title="Gluco Meter" />
           ),
         }}
       />
@@ -75,6 +75,12 @@ const AppTabs = () => {
           tabBarIcon: ({ focused }) => (
             <TabIcon focused={focused} icon={icons.person} title="Profile" />
           ),
+        }}
+      />
+      <Tabs.Screen
+        name="explore"
+        options={{
+          href: null,
         }}
       />
     </Tabs>
