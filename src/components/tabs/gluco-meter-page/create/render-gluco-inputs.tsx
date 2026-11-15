@@ -1,10 +1,10 @@
 import { FormSectionList } from "@/components/global/forms/CommonForm";
 import { GlucoFormValuesType } from "@/schema/glucometer-schema";
 import {
-    CalendarDays,
-    ClipboardList,
-    Clock3,
-    Droplet,
+  CalendarDays,
+  ClipboardList,
+  Clock3,
+  Droplet,
 } from "lucide-react-native";
 import { UseFormReturn } from "react-hook-form";
 import TestingSlots from "./TestingSlots";
@@ -38,7 +38,7 @@ export const glucoReadingFormFields = (
       {
         title: "Test Date (YYYY-MM-DD)",
         name: "date",
-        type: "text",
+        type: "date",
         placeholder: "YYYY-MM-DD (e.g. 2026-11-14)",
         required: true,
         icon: <CalendarDays size={16} color="#0D9488" />,
@@ -46,7 +46,7 @@ export const glucoReadingFormFields = (
       {
         title: "Test Time",
         name: "time",
-        type: "text",
+        type: "time",
         placeholder: "hh:mm AM/PM (e.g. 07:30 AM)",
         required: true,
         icon: <Clock3 size={16} color="#0D9488" />,

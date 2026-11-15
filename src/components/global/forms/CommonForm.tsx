@@ -483,10 +483,7 @@ const CommonForm = <T extends FieldValues>({
             return (
               <View
                 key={`${section.name}-${index}`}
-                className={cn(
-                  "rounded-xl border border-slate-200 p-6",
-                  className,
-                )}
+                className={cn("rounded-xl p-6", className)}
               >
                 <View
                   className={cn(

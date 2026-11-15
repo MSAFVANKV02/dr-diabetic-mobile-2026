@@ -7,7 +7,7 @@ export default function RootLayout() {
         headerShown: false,
       }}
     >
-      <Stack.Screen
+      {/* <Stack.Screen
         name="(tabs)"
         options={{
           headerShown: false,
@@ -36,7 +36,7 @@ export default function RootLayout() {
           headerShown: false,
           title: "Add Part",
         }}
-      />
+      /> */}
     </Stack>
   );
 }

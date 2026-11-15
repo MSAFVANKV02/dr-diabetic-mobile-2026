@@ -12,17 +12,11 @@ import BottomSheet, {
   BottomSheetScrollView,
 } from "@gorhom/bottom-sheet";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { format, subDays } from "date-fns";
+import { format } from "date-fns";
 import * as Haptics from "expo-haptics";
 import React, { useCallback, useEffect, useMemo, useRef } from "react";
-import { Controller, useForm } from "react-hook-form";
-import {
-  Text,
-  TextInput,
-  TouchableOpacity,
-  useColorScheme,
-  View,
-} from "react-native";
+import { useForm } from "react-hook-form";
+import { Text, TouchableOpacity, useColorScheme, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { glucoReadingFormFields } from "./render-gluco-inputs";
 
@@ -50,7 +44,7 @@ export const GlucoEntryModalForm: React.FC<GlucoEntryModalFormProps> = ({
   const form = useForm<GlucoFormValuesType>({
     resolver: zodResolver(glucoFormSchema) as any,
     defaultValues: {
-      glucoseValue: "",
+      glucoseValue: 0,
       date: format(new Date(), "yyyy-MM-dd"),
       time: format(new Date(), "hh:mm a"),
       period: "fasting",
@@ -79,8 +73,8 @@ export const GlucoEntryModalForm: React.FC<GlucoEntryModalFormProps> = ({
       form.reset({
         glucoseValue:
           initialData.glucoseValue !== undefined
-            ? String(initialData.glucoseValue)
-            : "",
+            ? Number(initialData.glucoseValue)
+            : 0,
         date: initialData.date || format(new Date(), "yyyy-MM-dd"),
         time: initialData.time || format(new Date(), "hh:mm a"),
         period: initialData.period || "fasting",
@@ -88,7 +82,7 @@ export const GlucoEntryModalForm: React.FC<GlucoEntryModalFormProps> = ({
       });
     } else {
       form.reset({
-        glucoseValue: "",
+        glucoseValue: 0,
         date: format(new Date(), "yyyy-MM-dd"),
         time: format(new Date(), "hh:mm a"),
         period: "fasting",
@@ -182,7 +176,7 @@ export const GlucoEntryModalForm: React.FC<GlucoEntryModalFormProps> = ({
               form={form}
               formFields={glucoReadingFormFields(form)}
               handleSubmit={onSubmitForm}
-              className="gap-4 p-0 border-none rounded-none"
+              className="gap-4 p-0 rounded-none"
               childrenClassName="border-none "
               containerClassName=" border-none"
             />
@@ -302,7 +296,7 @@ export const GlucoEntryModalForm: React.FC<GlucoEntryModalFormProps> = ({
             /> */}
 
             {/* 3. Test Date */}
-            <Controller
+            {/* <Controller
               control={form.control}
               name="date"
               render={({ field }) => {
@@ -365,10 +359,10 @@ export const GlucoEntryModalForm: React.FC<GlucoEntryModalFormProps> = ({
                   </View>
                 );
               }}
-            />
+            /> */}
 
             {/* 4. Test Time */}
-            <Controller
+            {/* <Controller
               control={form.control}
               name="time"
               render={({ field }) => {
@@ -471,10 +465,10 @@ export const GlucoEntryModalForm: React.FC<GlucoEntryModalFormProps> = ({
                   </View>
                 );
               }}
-            />
+            /> */}
 
             {/* 5. Clinical / Meal Notes */}
-            <Controller
+            {/* <Controller
               control={form.control}
               name="notes"
               render={({ field }) => (
@@ -495,7 +489,7 @@ export const GlucoEntryModalForm: React.FC<GlucoEntryModalFormProps> = ({
                   />
                 </View>
               )}
-            />
+            /> */}
 
             {/* Action Buttons */}
             <View className="flex-row justify-end items-center gap-3 mt-2 pt-3 border-t border-slate-100 dark:border-slate-800">

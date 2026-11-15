@@ -12,24 +12,17 @@ export const GLUCO_SLOTS = [
 export type GlucoSlotType = (typeof GLUCO_SLOTS)[number]["value"];
 
 export const glucoFormSchema = z.object({
-  glucoseValue: z
-    .union([z.string(), z.number()])
-    .optional()
-    .transform((val) =>
-      val !== undefined && val !== null ? String(val).trim() : "",
-    )
-    .refine(
-      (val) =>
-        !val ||
-        (!isNaN(Number(val)) && Number(val) >= 0 && Number(val) <= 1000),
-      {
-        message: "Reading must be a valid number",
-      },
-    ),
-  date: z.any().optional(),
-  time: z.string().optional(),
-  period: z.string().optional(),
+  glucoseValue: z.coerce
+    .number()
+    .min(10, "Glucose value must be at least 10 mg/dL")
+    .max(1000, "Glucose value cannot exceed 1000 mg/dL"),
+  date: z.string().min(1, "Reading date is required"),
+  time: z.string().min(1, "Reading time is required"),
+  period: z
+    .string()
+    .min(1, "Reading period (e.g., Fasting, Post-Meal) is required"),
   notes: z.string().optional(),
+  patientId: z.string().optional(),
 });
 
 export type GlucoFormValuesType = z.infer<typeof glucoFormSchema>;
