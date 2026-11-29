@@ -4,7 +4,7 @@ import * as Device from "expo-device";
 import { Platform } from "react-native";
 import { safeStorage } from "./storage";
 
-const DEFAULT_API_BASE_URL = "http://localhost:5000";
+const DEFAULT_API_BASE_URL = "http://localhost:5001";
 
 const getExpoDevServerHost = () => {
   const constants = Constants as typeof Constants & {
