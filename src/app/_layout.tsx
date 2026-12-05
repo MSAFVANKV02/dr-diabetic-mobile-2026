@@ -12,13 +12,10 @@ import { useFonts } from "expo-font";
 import { Slot } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-
-import { toastConfig } from "@/components/ui/toast/toastConfig";
 import ReduxProviders from "@/providers/redux/ReduxProviders";
 import "react-native-reanimated";
-import Toast from "react-native-toast-message";
 import "../global.css";
-import ToastHost from "@/components/ui/toast/ToastHost";
+import AppToast from "@/components/ui/toast/ToastHost";
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
@@ -45,7 +42,7 @@ export default function RootLayout() {
 
             <StatusBar style="auto" />
 
-            <ToastHost />
+             <AppToast />
           </ReactQueryClientProvider>
         </GestureHandlerRootView>
       </ThemeProvider>

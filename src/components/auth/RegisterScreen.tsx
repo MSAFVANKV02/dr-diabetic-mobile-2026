@@ -28,7 +28,7 @@ import {
   clearAuthError,
   registerUserAction,
 } from "@/providers/redux/slices/authSlice";
-import { toast } from "@/utils/toast";
+import { appToast } from "@/utils/toast";
 
 type FieldProps = {
   control: Control<RegisterFormValues>;
@@ -168,16 +168,24 @@ export default function RegisterScreen() {
         }),
       ).unwrap();
 
-      toast.success("Account created", "You can now sign in to continue.");
+      appToast.success({
+        title: "Account created",
+        description: "You can now sign in to continue.",
+      });
       router.replace("/(auth)/login");
     } catch (err) {
       // unwrap() throws the string from rejectWithValue
-      toast.error(
-        "Registration failed",
-        typeof err === "string"
-          ? err
-          : "Something went wrong. Please try again.",
-      );
+      appToast.warning({
+        title: "Permission Required",
+        description: "Camera access is required to capture facial photos.",
+      });
+      appToast.error({
+        title: "Registration failed",
+        description:
+          typeof err === "string"
+            ? err
+            : "Something went wrong. Please try again.",
+      });
     }
   };
 

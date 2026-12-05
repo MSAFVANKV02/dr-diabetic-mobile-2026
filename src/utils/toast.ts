@@ -1,39 +1,50 @@
-export type ToastType = "success" | "error" | "warning" | "info";
 
-export type ToastItem = {
-  id: number;
-  type: ToastType;
-  title: string;
-  message?: string;
-  duration: number;
+import Toast from "react-native-toast-message";
+
+type ToastOptions = {
+  title?: string;
+  description?: string;
 };
 
-type Listener = (item: ToastItem | null) => void;
+export const appToast = {
+  success: ({ title = "Success", description = "" }: ToastOptions = {}) => {
+    Toast.show({
+      type: "success",
+      text1: title,
+      text2: description,
+      visibilityTime: 2500,
+    });
+  },
 
-let listener: Listener | null = null;
-let counter = 0;
+  warning: ({ title = "Warning", description = "" }: ToastOptions = {}) => {
+    Toast.show({
+      type: "warning",
+      text1: title,
+      text2: description,
+      visibilityTime: 3000,
+    });
+  },
 
-export const subscribeToast = (fn: Listener) => {
-  listener = fn;
-  return () => {
-    if (listener === fn) listener = null;
-  };
-};
+  error: ({
+    title = "Error",
+    description = "Something went wrong!",
+  }: ToastOptions = {}) => {
+    Toast.show({
+      type: "error",
+      text1: title,
+      text2: description,
+      visibilityTime: 4000,
+    });
+  },
 
-const show = (
-  type: ToastType,
-  title: string,
-  message?: string,
-  duration = 3000,
-) => {
-  listener?.({ id: ++counter, type, title, message, duration });
-};
+  info: ({ title = "Information", description = "" }: ToastOptions = {}) => {
+    Toast.show({
+      type: "info",
+      text1: title,
+      text2: description,
+      visibilityTime: 3000,
+    });
+  },
 
-export const toast = {
-  success: (title: string, message?: string) => show("success", title, message),
-  error: (title: string, message?: string) =>
-    show("error", title, message, 4000),
-  warning: (title: string, message?: string) => show("warning", title, message),
-  info: (title: string, message?: string) => show("info", title, message),
-  hide: () => listener?.(null),
+  hide: () => Toast.hide(),
 };
