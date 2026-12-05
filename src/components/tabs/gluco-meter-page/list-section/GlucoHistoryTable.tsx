@@ -2,14 +2,15 @@
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import React from "react";
 import { Pressable, ScrollView, Text, TouchableOpacity, View } from "react-native";
-import { GlucoRecord, getGlucoseStatus } from "@/schema/glucometer-schema";
+import { getGlucoseStatus } from "@/schema/glucometer-schema";
+import { IGlucometerRecord } from "@/types/glucometer/glucometer-records-types";
 
 interface GlucoHistoryTableProps {
-  records: GlucoRecord[];
+  records: IGlucometerRecord[];
   selectedRowId: string | null;
-  onSelectRow: (record: GlucoRecord) => void;
+  onSelectRow: (record: IGlucometerRecord) => void;
   onResetSelection: () => void;
-  onEdit: (record: GlucoRecord) => void;
+  onEdit: (record: IGlucometerRecord) => void;
   onDelete: (id: string) => void;
 }
 
@@ -75,12 +76,12 @@ export const GlucoHistoryTable: React.FC<GlucoHistoryTableProps> = ({
             </View>
           ) : (
             records.map((item, idx) => {
-              const isSelected = item.id === selectedRowId;
+              const isSelected = item._id === selectedRowId;
               const status = getGlucoseStatus(item.glucoseValue, item.period);
 
               return (
                 <Pressable
-                  key={item.id}
+                  key={item._id}
                   onPress={() => onSelectRow(item)}
                   className={`flex-row items-center py-3 px-3 border-b border-slate-100 dark:border-slate-800/70 ${
                     isSelected
@@ -97,11 +98,15 @@ export const GlucoHistoryTable: React.FC<GlucoHistoryTableProps> = ({
                         <View className="w-1.5 h-4 rounded-full bg-primary" />
                       )}
                       <Text className="text-xs font-bold text-slate-800 dark:text-slate-100">
-                        {item.date}
+                        {item.formatted?.date ||
+                          item.inputValues?.date ||
+                          item.readingDate}
                       </Text>
                     </View>
                     <Text className="text-[11px] text-slate-500 dark:text-slate-400">
-                      {item.time}
+                      {item.formatted?.time ||
+                        item.inputValues?.time ||
+                        item.readingTime}
                     </Text>
                   </View>
 
@@ -151,7 +156,7 @@ export const GlucoHistoryTable: React.FC<GlucoHistoryTableProps> = ({
                     <TouchableOpacity
                       onPress={(e) => {
                         e.stopPropagation();
-                        onDelete(item.id);
+                        onDelete(item._id);
                       }}
                       className="w-8 h-8 rounded-lg bg-red-50 dark:bg-red-950 items-center justify-center border border-red-200 dark:border-red-800"
                     >

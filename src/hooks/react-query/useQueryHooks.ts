@@ -1,4 +1,4 @@
-import { appToast } from "@/lib/toast";
+import { appToast } from "@/utils/toast";
 import {
   MutationFunction,
   MutationKey,

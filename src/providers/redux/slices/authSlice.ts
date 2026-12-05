@@ -124,7 +124,7 @@ export const loginUserAction = createAsyncThunk<
 
 // ================= CURRENT IUserType =================
 
-export const getCurrentIUserType = createAsyncThunk<
+export const getCurrentUerAction = createAsyncThunk<
   IUserType,
   void,
   { rejectValue: string }
@@ -136,7 +136,9 @@ export const getCurrentIUserType = createAsyncThunk<
       return rejectWithValue("No authentication token found");
     }
 
-    const response = await axiosClient.get("/auth/IUserType/logged");
+    const response = await axiosClient.get("/auth/user/logged");
+
+    console.log(response, "logged api response");
 
     return response.data.data as IUserType;
   } catch (error: any) {
@@ -203,16 +205,16 @@ const authSlice = createSlice({
       })
 
       // CURRENT IUserType
-      .addCase(getCurrentIUserType.pending, (state) => {
+      .addCase(getCurrentUerAction.pending, (state) => {
         state.isLoading = true;
       })
-      .addCase(getCurrentIUserType.fulfilled, (state, action) => {
+      .addCase(getCurrentUerAction.fulfilled, (state, action) => {
         state.isLoading = false;
         state.IUserType = action.payload;
         state.isAuthenticated = true;
         state.isInitialized = true;
       })
-      .addCase(getCurrentIUserType.rejected, (state) => {
+      .addCase(getCurrentUerAction.rejected, (state) => {
         state.IUserType = null;
         state.isAuthenticated = false;
         state.isLoading = false;

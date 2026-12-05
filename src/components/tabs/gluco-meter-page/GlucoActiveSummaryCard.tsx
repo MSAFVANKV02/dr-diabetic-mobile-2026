@@ -2,8 +2,8 @@
 import {
     getGlucoseStatus,
     GLUCO_SLOTS,
-    GlucoRecord,
 } from "@/schema/glucometer-schema";
+import { IGlucometerRecord } from "@/types/glucometer/glucometer-records-types";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import React from "react";
 import { Text, TouchableOpacity, View } from "react-native";
@@ -11,10 +11,10 @@ import { Text, TouchableOpacity, View } from "react-native";
 interface GlucoActiveSummaryCardProps {
   activeDate: string;
   todayDate: string;
-  selectedRecord: GlucoRecord | null;
-  dayRecords: GlucoRecord[];
+  selectedRecord: IGlucometerRecord | null;
+  dayRecords: IGlucometerRecord[];
   onResetToToday: () => void;
-  onEditRecord: (record: GlucoRecord) => void;
+  onEditRecord: (record: IGlucometerRecord) => void;
 }
 
 export const GlucoActiveSummaryCard: React.FC<GlucoActiveSummaryCardProps> = ({
@@ -91,8 +91,15 @@ export const GlucoActiveSummaryCard: React.FC<GlucoActiveSummaryCardProps> = ({
                 </Text>
               </View>
               <Text className="text-xs font-semibold text-slate-700 dark:text-slate-200 capitalize mt-1">
-                {displayRecord.period} • {displayRecord.time} (
-                {displayRecord.date})
+                {displayRecord.period} •{" "}
+                {displayRecord.formatted?.time ||
+                  displayRecord.inputValues?.time ||
+                  displayRecord.readingTime}{" "}
+                (
+                {displayRecord.formatted?.date ||
+                  displayRecord.inputValues?.date ||
+                  displayRecord.readingDate}
+                )
               </Text>
               {displayRecord.notes ? (
                 <Text className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
@@ -138,9 +145,12 @@ export const GlucoActiveSummaryCard: React.FC<GlucoActiveSummaryCardProps> = ({
         </Text>
         <View className="flex-row justify-between gap-1.5">
           {GLUCO_SLOTS.map((slot) => {
-            const slotMatch = dayRecords.find((r) => r.period === slot.value);
-            const isHighlighted =
-              displayRecord && displayRecord.id === slotMatch?.id;
+            const slotMatch = dayRecords.find(
+              (r) => r.period?.toLowerCase() === slot.value,
+            );
+            const isHighlighted = Boolean(
+              displayRecord && slotMatch && displayRecord._id === slotMatch._id,
+            );
 
             return (
               <View
@@ -166,7 +176,14 @@ export const GlucoActiveSummaryCard: React.FC<GlucoActiveSummaryCardProps> = ({
                   {slotMatch ? `${slotMatch.glucoseValue}` : "--"}
                 </Text>
                 <Text className="text-[9px] text-slate-400">
-                  {slotMatch ? slotMatch.time.replace(" ", "") : "mg/dL"}
+                  {slotMatch
+                    ? (
+                        slotMatch.formatted?.time ||
+                        slotMatch.inputValues?.time ||
+                        slotMatch.readingTime ||
+                        ""
+                      ).replace(" ", "")
+                    : "mg/dL"}
                 </Text>
               </View>
             );

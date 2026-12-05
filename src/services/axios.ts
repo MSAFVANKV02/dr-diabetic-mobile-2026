@@ -112,6 +112,7 @@ const withAuth = () => {
       // throw error?.response?.data ?? error; old and  workable
       // ====== new below ========
       // Preserve full error details while ensuring it's an Error instance
+      console.log("❌ Axios error:", error);
       const serverMessage = error?.response?.data?.message || error?.message;
       const normalizedError = new Error(
         serverMessage || "An unknown error occurred",

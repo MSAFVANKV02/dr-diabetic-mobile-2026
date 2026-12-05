@@ -13,6 +13,7 @@ import { SwitchField } from "./form-fields/SwitchField";
 // import MapLocationField from "./form-fields/MapFormField";
 // import type { LocationFieldMapping } from "./form-fields/MapFormField";
 import { TextAreaField } from "./form-fields/TextAreaField";
+import { TimeField } from "./form-fields/TimeField";
 
 export type FieldType =
   | "text"
@@ -238,15 +239,13 @@ const CommonForm = <T extends FieldValues>({
 
       case "time":
         return (
-          <InputField
+          <TimeField
             control={form.control}
             name={field.name as Path<T>}
             label={field.title}
-            floatingLabel={field.floatingLabel}
             placeholder={field.placeholder}
             required={field.required}
-            readonly={field.readonly}
-            type="time"
+            disabled={field.readonly}
             className={cn("", field.fieldClassName)}
             icon={field.icon}
             labelClassName={cn(
@@ -326,14 +325,16 @@ const CommonForm = <T extends FieldValues>({
         );
 
       case "date":
-        // const { DateField } = require("./form-fields/DateField");
-
         return (
           <DateField
             control={form.control}
             name={field.name as Path<T>}
             label={field.title}
+            placeholder={field.placeholder}
             required={field.required}
+            disabled={field.readonly}
+            icon={field.icon}
+            inputClassName={cn("", field.fieldClassName)}
             fieldLabelClassName={cn(
               field.labelClassName,
               section.globalLabelClassName,

@@ -36,8 +36,8 @@ export interface GlucoRecord {
   notes?: string;
 }
 
-export const getGlucoseStatus = (value: number, period: GlucoSlotType) => {
-  const isFasting = period === "fasting";
+export const getGlucoseStatus = (value: number, period: string) => {
+  const isFasting = period?.trim().toLowerCase() === "fasting";
   if (value < 70) {
     return {
       label: "Low (Hypo)",
@@ -62,53 +62,53 @@ export const getGlucoseStatus = (value: number, period: GlucoSlotType) => {
   };
 };
 
-export const INITIAL_DUMMY_GLUCO_DATA: GlucoRecord[] = [
-  {
-    id: "g-1",
-    glucoseValue: 112,
-    date: "2026-11-14",
-    time: "07:15 AM",
-    period: "fasting",
-    notes: "8 hours fasting, feeling energetic",
-  },
-  {
-    id: "g-2",
-    glucoseValue: 138,
-    date: "2026-11-14",
-    time: "10:00 AM",
-    period: "morning",
-    notes: "2 hrs after oats breakfast",
-  },
-  {
-    id: "g-3",
-    glucoseValue: 154,
-    date: "2026-11-14",
-    time: "02:30 PM",
-    period: "noon",
-    notes: "Post-lunch reading",
-  },
-  {
-    id: "g-4",
-    glucoseValue: 172,
-    date: "2026-11-13",
-    time: "06:45 PM",
-    period: "evening",
-    notes: "Had evening tea and snacks",
-  },
-  {
-    id: "g-5",
-    glucoseValue: 126,
-    date: "2026-11-13",
-    time: "10:15 PM",
-    period: "night",
-    notes: "Before bedtime after Lantus 14U",
-  },
-  {
-    id: "g-6",
-    glucoseValue: 105,
-    date: "2026-11-12",
-    time: "07:00 AM",
-    period: "fasting",
-    notes: "Routine morning check",
-  },
-];
+// export const INITIAL_DUMMY_GLUCO_DATA: GlucoRecord[] = [
+//   {
+//     id: "g-1",
+//     glucoseValue: 112,
+//     date: "2026-11-14",
+//     time: "07:15 AM",
+//     period: "fasting",
+//     notes: "8 hours fasting, feeling energetic",
+//   },
+//   {
+//     id: "g-2",
+//     glucoseValue: 138,
+//     date: "2026-11-14",
+//     time: "10:00 AM",
+//     period: "morning",
+//     notes: "2 hrs after oats breakfast",
+//   },
+//   {
+//     id: "g-3",
+//     glucoseValue: 154,
+//     date: "2026-11-14",
+//     time: "02:30 PM",
+//     period: "noon",
+//     notes: "Post-lunch reading",
+//   },
+//   {
+//     id: "g-4",
+//     glucoseValue: 172,
+//     date: "2026-11-13",
+//     time: "06:45 PM",
+//     period: "evening",
+//     notes: "Had evening tea and snacks",
+//   },
+//   {
+//     id: "g-5",
+//     glucoseValue: 126,
+//     date: "2026-11-13",
+//     time: "10:15 PM",
+//     period: "night",
+//     notes: "Before bedtime after Lantus 14U",
+//   },
+//   {
+//     id: "g-6",
+//     glucoseValue: 105,
+//     date: "2026-11-12",
+//     time: "07:00 AM",
+//     period: "fasting",
+//     notes: "Routine morning check",
+//   },
+// ];

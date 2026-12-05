@@ -1,7 +1,7 @@
 import { usePathname, useRouter, useSegments } from "expo-router";
 import { useEffect, useRef } from "react";
 import { useAppDispatch, useAppSelector } from "./redux/hook";
-import { clearAuthError, getCurrentIUserType } from "./redux/slices/authSlice";
+import { clearAuthError, getCurrentUerAction } from "./redux/slices/authSlice";
 
 export default function AuthGuard() {
   const dispatch = useAppDispatch();
@@ -17,7 +17,7 @@ export default function AuthGuard() {
   // Check saved token when app opens
   useEffect(() => {
     if (!isInitialized) {
-      dispatch(getCurrentIUserType());
+      dispatch(getCurrentUerAction());
     }
   }, [dispatch, isInitialized]);
 
