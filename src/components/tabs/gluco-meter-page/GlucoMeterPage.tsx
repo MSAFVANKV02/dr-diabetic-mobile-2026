@@ -141,14 +141,14 @@ const GlucoMeterPage = () => {
         showsVerticalScrollIndicator={false}
          keyboardShouldPersistTaps="handled"
       >
-          <Pressable
+          {/* <Pressable
       className="h-14 py-4"
         onPress={() =>
           appToast.success({ title: "Test", description: "Hello" })
         }
       >
         <Text>Test toast</Text>
-      </Pressable>
+      </Pressable> */}
         {/* 1. Reusable Header */}
         <GlucoMeterHeader
           onAddNew={handleOpenCreate}

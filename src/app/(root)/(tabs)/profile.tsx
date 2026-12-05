@@ -1,23 +1,15 @@
-import { StyleSheet, Text, View } from "react-native";
+import ProfilePage from "@/components/tabs/profile/ProfilePage";
+import { StatusBar } from "expo-status-bar";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function ProfileScreen() {
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Profile</Text>
-    </View>
+    <SafeAreaView
+      className="flex-1 bg-primary dark:bg-primary-800"
+      edges={["top"]}
+    >
+      <StatusBar style="light" />
+      <ProfilePage />
+    </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "#ffffff",
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: "bold",
-    color: "#0f172a",
-  },
-});

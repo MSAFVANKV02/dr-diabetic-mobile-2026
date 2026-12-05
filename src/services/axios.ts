@@ -97,6 +97,7 @@ const withAuth = () => {
     },
     async (error) => {
       const status = error?.response?.status ?? error?.status;
+      const responseData = error?.response?.data;
 
       if (status === 401) {
         await safeStorage.removeItem("auth_token");
@@ -104,23 +105,36 @@ const withAuth = () => {
       }
 
       if (error?.message === "Network Error") {
-        throw new Error(
-          `Network Error: cannot reach API at ${resolveApiBaseUrl()}. Check that the backend is running and your device is on the same network.`,
+        return Promise.reject(
+          new Error(
+            `Network Error: cannot reach API at ${resolveApiBaseUrl()}. Check that the backend is running and your device is on the same network.`,
+          ),
         );
       }
 
-      // throw error?.response?.data ?? error; old and  workable
-      // ====== new below ========
-      // Preserve full error details while ensuring it's an Error instance
-      console.log("❌ Axios error:", error);
-      const serverMessage = error?.response?.data?.message || error?.message;
+      // Extract backend error message
+      const serverMessage =
+        typeof responseData === "string"
+          ? responseData
+          : responseData?.message ||
+            responseData?.error?.message ||
+            responseData?.error ||
+            error?.message;
+
       const normalizedError = new Error(
-        serverMessage || "An unknown error occurred",
+        typeof serverMessage === "string"
+          ? serverMessage
+          : "An unknown error occurred",
       );
 
-      // Attach response data to error instance so calling functions can read metadata
+      // Preserve response metadata
       (normalizedError as any).response = error.response;
       (normalizedError as any).status = status;
+
+      // Debug logs
+      console.log("❌ API Error Status:", status);
+      console.log("❌ API Error Data:", responseData);
+      console.log("❌ API Error Message:", normalizedError.message);
 
       return Promise.reject(normalizedError);
     },

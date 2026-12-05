@@ -150,9 +150,25 @@ export const getCurrentUerAction = createAsyncThunk<
 
 // ================= LOGOUT =================
 
-export const logoutIUserType = createAsyncThunk("auth/logout", async () => {
-  await SecureStore.deleteItemAsync("auth_token");
+export const logoutUserAction = createAsyncThunk<
+  void,
+  void,
+  { rejectValue: string }
+>("auth/logout", async (_, { rejectWithValue }) => {
+  try {
+    await axiosClient.post("/auth/user/signOut");
+  } catch (error: any) {
+    const message =
+      error?.response?.data?.message ||
+      error?.message ||
+      "Failed to sign out";
+    return rejectWithValue(message);
+  } finally {
+    await SecureStore.deleteItemAsync("auth_token");
+  }
 });
+
+export const logoutIUserType = logoutUserAction;
 
 // ================= SLICE =================
 
@@ -222,7 +238,18 @@ const authSlice = createSlice({
       })
 
       // LOGOUT
-      .addCase(logoutIUserType.fulfilled, (state) => {
+      .addCase(logoutUserAction.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(logoutUserAction.fulfilled, (state) => {
+        state.IUserType = null;
+        state.isAuthenticated = false;
+        state.isInitialized = true;
+        state.isLoading = false;
+        state.error = null;
+      })
+      .addCase(logoutUserAction.rejected, (state) => {
         state.IUserType = null;
         state.isAuthenticated = false;
         state.isInitialized = true;
