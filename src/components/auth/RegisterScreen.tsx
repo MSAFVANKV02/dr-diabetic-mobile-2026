@@ -1,8 +1,8 @@
 import { Feather } from "@expo/vector-icons";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LinearGradient } from "expo-linear-gradient";
-import { useRouter } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useRef, useState } from "react";
 import { Control, Controller, FieldErrors, useForm } from "react-hook-form";
 
 import {
@@ -135,10 +135,15 @@ export default function RegisterScreen() {
     }, 250);
   };
 
-  // The auth error is shared with the login screen, so clear it on entry
-  useEffect(() => {
-    dispatch(clearAuthError());
-  }, [dispatch]);
+  // Clear shared auth error whenever entering or leaving this screen
+  useFocusEffect(
+    useCallback(() => {
+      dispatch(clearAuthError());
+      return () => {
+        dispatch(clearAuthError());
+      };
+    }, [dispatch]),
+  );
 
   const {
     control,
@@ -171,14 +176,11 @@ export default function RegisterScreen() {
       appToast.success({
         title: "Account created",
         description: "You can now sign in to continue.",
+        persistOnNavigation: true,
       });
       router.replace("/(auth)/login");
     } catch (err) {
       // unwrap() throws the string from rejectWithValue
-      appToast.warning({
-        title: "Permission Required",
-        description: "Camera access is required to capture facial photos.",
-      });
       appToast.error({
         title: "Registration failed",
         description:

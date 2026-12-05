@@ -1,13 +1,26 @@
-
 import Toast from "react-native-toast-message";
 
 type ToastOptions = {
   title?: string;
   description?: string;
+  persistOnNavigation?: boolean;
+};
+
+let persistNextNavigation = false;
+
+export const consumeToastPersistOnNavigation = () => {
+  const shouldPersist = persistNextNavigation;
+  persistNextNavigation = false;
+  return shouldPersist;
 };
 
 export const appToast = {
-  success: ({ title = "Success", description = "" }: ToastOptions = {}) => {
+  success: ({
+    title = "Success",
+    description = "",
+    persistOnNavigation = false,
+  }: ToastOptions = {}) => {
+    persistNextNavigation = persistOnNavigation;
     Toast.show({
       type: "success",
       text1: title,
@@ -16,7 +29,12 @@ export const appToast = {
     });
   },
 
-  warning: ({ title = "Warning", description = "" }: ToastOptions = {}) => {
+  warning: ({
+    title = "Warning",
+    description = "",
+    persistOnNavigation = false,
+  }: ToastOptions = {}) => {
+    persistNextNavigation = persistOnNavigation;
     Toast.show({
       type: "warning",
       text1: title,
@@ -28,7 +46,9 @@ export const appToast = {
   error: ({
     title = "Error",
     description = "Something went wrong!",
+    persistOnNavigation = false,
   }: ToastOptions = {}) => {
+    persistNextNavigation = persistOnNavigation;
     Toast.show({
       type: "error",
       text1: title,
@@ -37,7 +57,12 @@ export const appToast = {
     });
   },
 
-  info: ({ title = "Information", description = "" }: ToastOptions = {}) => {
+  info: ({
+    title = "Information",
+    description = "",
+    persistOnNavigation = false,
+  }: ToastOptions = {}) => {
+    persistNextNavigation = persistOnNavigation;
     Toast.show({
       type: "info",
       text1: title,
@@ -46,5 +71,8 @@ export const appToast = {
     });
   },
 
-  hide: () => Toast.hide(),
+  hide: () => {
+    persistNextNavigation = false;
+    Toast.hide();
+  },
 };

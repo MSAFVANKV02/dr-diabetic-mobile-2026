@@ -1,8 +1,8 @@
 import { Feather, Ionicons } from "@expo/vector-icons";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LinearGradient } from "expo-linear-gradient";
-import { useRouter } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
 import {
@@ -50,10 +50,15 @@ export default function LoginScreen() {
     }, 250);
   };
 
-  // The auth error is shared with the register screen, so clear it on entry
-  useEffect(() => {
-    dispatch(clearAuthError());
-  }, [dispatch]);
+  // Clear shared auth error whenever entering or leaving this screen
+  useFocusEffect(
+    useCallback(() => {
+      dispatch(clearAuthError());
+      return () => {
+        dispatch(clearAuthError());
+      };
+    }, [dispatch]),
+  );
 
   const {
     control,

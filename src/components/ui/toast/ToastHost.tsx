@@ -1,3 +1,5 @@
+import { usePathname } from "expo-router";
+import { useEffect, useRef } from "react";
 import Toast from "react-native-toast-message";
 import { View, Text } from "react-native";
 import {
@@ -6,6 +8,12 @@ import {
   XCircle,
   Info,
 } from "lucide-react-native";
+import { appToast, consumeToastPersistOnNavigation } from "@/utils/toast";
+
+const TOAST_ANIMATION_CONFIG = {
+  enter: { type: "timing" as const, duration: 120 },
+  exit: { type: "timing" as const, duration: 120 },
+};
 
 const toastConfig = {
   success: ({ text1, text2 }: any) => (
@@ -58,6 +66,20 @@ const toastConfig = {
 };
 
 export default function AppToast() {
+  const pathname = usePathname();
+  const prevPathnameRef = useRef(pathname);
+
+  // Dismiss any active toast when navigating to another page
+  useEffect(() => {
+    if (prevPathnameRef.current !== pathname) {
+      prevPathnameRef.current = pathname;
+      if (consumeToastPersistOnNavigation()) {
+        return;
+      }
+      appToast.hide();
+    }
+  }, [pathname]);
+
   return (
     <Toast
       config={toastConfig}
@@ -66,7 +88,8 @@ export default function AppToast() {
       visibilityTime={2500}
       autoHide
       swipeable
-      onPress={() => Toast.hide()}
+      animationConfig={TOAST_ANIMATION_CONFIG}
+      onPress={appToast.hide}
     />
   );
 }
