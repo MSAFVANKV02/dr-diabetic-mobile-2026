@@ -18,7 +18,7 @@ export interface IUserType {
 }
 
 interface AuthState {
-  IUserType: IUserType | null;
+  user: IUserType | null;
   isAuthenticated: boolean;
   isLoading: boolean;
   isInitialized: boolean;
@@ -46,7 +46,7 @@ interface AuthResponse {
 // ================= INITIAL STATE =================
 
 const initialState: AuthState = {
-  IUserType: null,
+  user: null,
   isAuthenticated: false,
   isLoading: false,
   isInitialized: false,
@@ -180,7 +180,7 @@ const authSlice = createSlice({
   reducers: {
     // Set IUserType after login, profile update, etc.
     setIUserType: (state, action: PayloadAction<IUserType | null>) => {
-      state.IUserType = action.payload;
+      state.user = action.payload;
       state.isAuthenticated = !!action.payload;
     },
 
@@ -212,7 +212,7 @@ const authSlice = createSlice({
       })
       .addCase(loginUserAction.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.IUserType = action.payload.IUserType;
+        state.user = action.payload.IUserType;
         state.isAuthenticated = true;
         state.isInitialized = true;
       })
@@ -227,12 +227,12 @@ const authSlice = createSlice({
       })
       .addCase(getCurrentUerAction.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.IUserType = action.payload;
+        state.user = action.payload;
         state.isAuthenticated = true;
         state.isInitialized = true;
       })
       .addCase(getCurrentUerAction.rejected, (state) => {
-        state.IUserType = null;
+        state.user = null;
         state.isAuthenticated = false;
         state.isLoading = false;
         state.isInitialized = true;
@@ -244,14 +244,14 @@ const authSlice = createSlice({
         state.error = null;
       })
       .addCase(logoutUserAction.fulfilled, (state) => {
-        state.IUserType = null;
+        state.user = null;
         state.isAuthenticated = false;
         state.isInitialized = true;
         state.isLoading = false;
         state.error = null;
       })
       .addCase(logoutUserAction.rejected, (state) => {
-        state.IUserType = null;
+        state.user = null;
         state.isAuthenticated = false;
         state.isInitialized = true;
         state.isLoading = false;
