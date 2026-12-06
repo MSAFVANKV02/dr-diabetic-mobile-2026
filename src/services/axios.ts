@@ -69,6 +69,7 @@ const resolveApiBaseUrl = () => {
 const withAuth = () => {
   const instance = axios.create({
     baseURL: resolveApiBaseUrl(),
+    withCredentials: true,
     timeout: 210000,
     headers: {
       "Content-Type": "application/json",
