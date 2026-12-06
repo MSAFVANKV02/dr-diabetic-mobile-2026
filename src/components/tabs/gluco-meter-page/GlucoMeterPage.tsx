@@ -2,7 +2,7 @@
 import { format } from "date-fns";
 import * as Haptics from "expo-haptics";
 import { useMemo, useState } from "react";
-import { Alert, Pressable, ScrollView, Text, View } from "react-native";
+import { Alert, Platform, Pressable, ScrollView, Text, View } from "react-native";
 
 import { GlucoActiveSummaryCard } from "./GlucoActiveSummaryCard";
 
@@ -16,34 +16,17 @@ import {
 } from "@/hooks/react-query/useQueryHooks";
 import {
   createNewGlucometerRecord,
+  deleteGlucometerRecordAction,
   getAllGlucometerRecords,
+  updateGlucometerRecordAction,
 } from "@/actions/glucometer/glucometerAction";
 import { IGlucometerRecord } from "@/types/glucometer/glucometer-records-types";
 import { appToast } from "@/utils/toast";
+import { ConfirmDialog } from "@/components/global/Dialogs/ConfirmDialog";
 
 const GlucoMeterPage = () => {
   const todayDate = format(new Date(), "yyyy-MM-dd");
-
-  // =============
-  // ========= END POINT ALL RECORDS =========
-  // =============
-  const {
-    data: fetchedData,
-    isFetching,
-    refetch,
-  } = useQueryData(["etch-gluco-records"], () => getAllGlucometerRecords());
-
-  const { data: fetchedRecords } = (fetchedData ?? {}) as {
-    data: IGlucometerRecord[];
-    status: number;
-    message: string;
-  };
-
-  const records = fetchedRecords ?? [];
-
-  const { mutate } = useMutationData(["create-gluco-meter"], ({ data }) =>
-    createNewGlucometerRecord({ data }),
-  );
+  const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
 
   // Selected row when a user clicks a table row (null = show Today's main results)
   const [selectedRecord, setSelectedRecord] =
@@ -54,6 +37,44 @@ const GlucoMeterPage = () => {
   const [isEdit, setIsEdit] = useState(false);
   const [editingRecord, setEditingRecord] = useState<IGlucometerRecord | null>(
     null,
+  );
+  // =============
+  // ========= END POINT ALL RECORDS =========
+  // =============
+  const {
+    data: fetchedData,
+    isFetching,
+    refetch,
+  } = useQueryData(["fetch-gluco-records"], () => getAllGlucometerRecords());
+
+  const { data: fetchedRecords } = (fetchedData ?? {}) as {
+    data: IGlucometerRecord[];
+    status: number;
+    message: string;
+  };
+
+  const records = fetchedRecords ?? [];
+
+  // ========================================
+  // ==== MUTATE CREATE / UPDATE RECORDS =====
+  // ========================================
+
+  const { mutate } = useMutationData(
+    ["create-gluco-meter"],
+    ({ data }) => {
+      if (isEdit && editingRecord) {
+        return updateGlucometerRecordAction({ data, id: editingRecord._id });
+      } else {
+        return createNewGlucometerRecord({ data });
+      }
+    },
+    [["fetch-gluco-records"]],
+  );
+
+  const { mutate: mutateDelete , isPending: isDeleting} = useMutationData(
+    ["delete-gluco-meter"],
+    (id: string) => deleteGlucometerRecordAction(id),
+    [["fetch-gluco-records"]],
   );
 
   // Determine which date's logs are shown in the top summary card
@@ -80,27 +101,32 @@ const GlucoMeterPage = () => {
     setIsModalOpen(true);
   };
 
-  // Delete Row with Confirmation
   const handleDeleteRecord = (id: string) => {
-    Alert.alert(
-      "Delete Reading",
-      "Are you sure you want to remove this glucometer reading?",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Delete",
-          style: "destructive",
-          onPress: () => {
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-            if (selectedRecord?._id === id) {
-              setSelectedRecord(null);
-            }
-            refetch();
-          },
-        },
-      ],
-    );
-  };
+  setDeleteTargetId(id);
+};
+  // Delete Row with Confirmation
+ const confirmDeleteRecord = () => {
+  if (!deleteTargetId) return;
+
+  if (selectedRecord?._id === deleteTargetId) {
+    setSelectedRecord(null);
+  }
+
+  mutateDelete(deleteTargetId, {
+    onSuccess: (res) => {
+      if (res.status === 200 || res.status === 201) {
+        if (Platform.OS !== "web") {
+          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        }
+        setDeleteTargetId(null);
+        refetch();
+      }
+    },
+    onError: () => {
+      setDeleteTargetId(null);
+    },
+  });
+};
 
   // Click Row -> Update top summary card
   const handleSelectRow = (record: IGlucometerRecord) => {
@@ -134,14 +160,13 @@ const GlucoMeterPage = () => {
 
   return (
     <View className="flex-1 bg-slate-50 dark:bg-slate-950">
-    
       <ScrollView
         className="flex-1"
         contentContainerClassName="pb-28"
         showsVerticalScrollIndicator={false}
-         keyboardShouldPersistTaps="handled"
+        keyboardShouldPersistTaps="handled"
       >
-          {/* <Pressable
+        {/* <Pressable
       className="h-14 py-4"
         onPress={() =>
           appToast.success({ title: "Test", description: "Hello" })
@@ -178,6 +203,18 @@ const GlucoMeterPage = () => {
           />
         </View>
       </ScrollView>
+
+      <ConfirmDialog
+        visible={!!deleteTargetId}
+        variant="danger"
+        title="Delete Reading"
+        description="Are you sure you want to remove this glucometer reading? This action cannot be undone."
+        confirmText="Delete"
+        cancelText="Cancel"
+        isLoading={isDeleting}
+        onCancel={() => setDeleteTargetId(null)}
+        onConfirm={confirmDeleteRecord}
+      />
 
       {/* 3. Create / Edit Modal powered by CommonForm + Zod */}
       <GlucoEntryModalForm
