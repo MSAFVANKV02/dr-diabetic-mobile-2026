@@ -1,6 +1,8 @@
 import { axiosClient } from "@/services/axios";
+import { tokenStorage } from "@/services/storage";
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import * as SecureStore from "expo-secure-store";
+import { Platform } from "react-native";
 
 // ================= TYPES =================
 
@@ -97,7 +99,7 @@ export const loginUserAction = createAsyncThunk<
     const IUserType = data.IUserType || data;
 
     if (token) {
-      await SecureStore.setItemAsync("auth_token", token);
+      await tokenStorage.setItem("auth_token", token);
     }
 
     return {
@@ -130,20 +132,21 @@ export const getCurrentUerAction = createAsyncThunk<
   { rejectValue: string }
 >("auth/currentIUserType", async (_, { rejectWithValue }) => {
   try {
-    const token = await SecureStore.getItemAsync("auth_token");
+    const token = await tokenStorage.getItem("auth_token");
 
-    if (!token) {
+    // On native mobile, require a stored token; on web, rely on the HttpOnly cookie
+    if (Platform.OS !== "web" && !token) {
       return rejectWithValue("No authentication token found");
     }
 
-    const response = await axiosClient.get("/auth/user/logged");
-
-    console.log(response, "logged api response");
+    // Check whether your backend route is "/api/auth/user/checking-auth" or "/auth/user/checking-auth"
+    const response = await axiosClient.get("/api/auth/user/checking-auth", {
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    });
 
     return response.data.data as IUserType;
   } catch (error: any) {
-    await SecureStore.deleteItemAsync("auth_token");
-
+    await tokenStorage.deleteItem("auth_token");
     return rejectWithValue(error.response?.data?.message || "Session expired");
   }
 });
@@ -156,12 +159,10 @@ export const logoutUserAction = createAsyncThunk<
   { rejectValue: string }
 >("auth/logout", async (_, { rejectWithValue }) => {
   try {
-    await axiosClient.post("/auth/user/signOut");
+    await axiosClient.post("/api/auth/user/logout");
   } catch (error: any) {
     const message =
-      error?.response?.data?.message ||
-      error?.message ||
-      "Failed to sign out";
+      error?.response?.data?.message || error?.message || "Failed to sign out";
     return rejectWithValue(message);
   } finally {
     await SecureStore.deleteItemAsync("auth_token");

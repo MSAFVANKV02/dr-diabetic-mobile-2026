@@ -4,6 +4,7 @@ import React from "react";
 import {
   ActivityIndicator,
   Alert,
+  Platform,
   Text,
   TouchableOpacity,
   View,
@@ -20,6 +21,17 @@ export const ProfileLogoutCard: React.FC<ProfileLogoutCardProps> = ({
 }) => {
   const handlePress = () => {
     if (isLoading) return;
+
+    if (Platform.OS === "web") {
+      const confirmed = window.confirm(
+        "Are you sure you want to sign out of your account?",
+      );
+      if (confirmed) {
+        onConfirmLogout();
+      }
+      return;
+    }
+
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 
     Alert.alert(

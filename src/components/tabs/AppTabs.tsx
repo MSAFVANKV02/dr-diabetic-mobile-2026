@@ -1,5 +1,11 @@
 import { Tabs } from "expo-router";
-import { Image, ImageSourcePropType, Text, View } from "react-native";
+import {
+  Image,
+  ImageSourcePropType,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native";
 
 import icons from "@/constants/icons";
 
@@ -11,25 +17,31 @@ const TabIcon = ({
   focused: boolean;
   icon: ImageSourcePropType;
   title: string;
-}) => (
-  <View className="flex-1 mt-3 flex flex-col items-center">
-    <Image
-      source={icon}
-      tintColor={focused ? "#0061FF" : "#666876"}
-      resizeMode="contain"
-      className="size-6"
-    />
-    <Text
-      className={`${
-        focused
-          ? "text-primary-300 font-rubik-medium"
-          : "text-black-200 font-rubik"
-      } text-xs w-full text-center mt-1`}
-    >
-      {title}
-    </Text>
-  </View>
-);
+}) => {
+  const { width } = useWindowDimensions();
+  const iconSize = width >= 640 ? 18 : 24;
+
+  return (
+    <View className="min-w-[90px] mt-5 items-center justify-center pt-2">
+      <Image
+        source={icon}
+        tintColor={focused ? "#0D9488" : "#666876"}
+        resizeMode="contain"
+        style={{ width: iconSize, height: iconSize }}
+      />
+      <Text
+        numberOfLines={1}
+        className={`${
+          focused
+            ? "text-primary font-rubik-medium font-semibold"
+            : "text-slate-500 font-rubik"
+        } text-xs text-center mt-1`}
+      >
+        {title}
+      </Text>
+    </View>
+  );
+};
 
 const AppTabs = () => {
   return (
@@ -38,7 +50,7 @@ const AppTabs = () => {
         tabBarShowLabel: false,
         tabBarStyle: {
           backgroundColor: "white",
-          position: "absolute",
+          // position: "absolute",
           borderTopColor: "#0061FF1A",
           borderTopWidth: 1,
           minHeight: 70,

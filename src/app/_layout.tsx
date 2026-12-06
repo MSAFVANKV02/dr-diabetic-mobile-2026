@@ -34,9 +34,9 @@ export default function RootLayout() {
         <ReactQueryClientProvider>
           <AuthGuard />
           <View
-            className={`bg-black ${
+            className={`flex-1 ${
               isWeb
-                ? "flex-1 w-full max-w-screen-sm mx-auto bg-white overflow-hidden border"
+                ? "w-full max-w-screen-sm mx-auto bg-white overflow-hidden border border-gray-100"
                 : ""
             }`}
           >

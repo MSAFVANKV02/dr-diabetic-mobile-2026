@@ -19,8 +19,9 @@
       "predictiveBackGestureEnabled": false,
       "package": "com.msafvankvsteam.drdiabeticmobile2026"
     },
-    "web": {
-      "favicon": "./assets/favicon.png"
+   "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "static"
     },
     "plugins": [
       "expo-secure-store"
