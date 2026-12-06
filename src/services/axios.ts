@@ -1,8 +1,12 @@
-import axios, { AxiosResponse, InternalAxiosRequestConfig } from "axios";
+import axios, {
+  AxiosHeaders,
+  AxiosResponse,
+  InternalAxiosRequestConfig,
+} from "axios";
 import Constants from "expo-constants";
 import * as Device from "expo-device";
 import { Platform } from "react-native";
-import { safeStorage } from "./storage";
+import { tokenStorage } from "./storage"; // Updated to match your exported tokenStorage
 
 const DEFAULT_API_BASE_URL = "http://localhost:5001";
 
@@ -30,12 +34,12 @@ const getExpoDevServerHost = () => {
   return hostUri?.split(":")[0];
 };
 
-const resolveApiBaseUrl = () => {
+export const resolveApiBaseUrl = () => {
   const configuredUrl =
     process.env.EXPO_PUBLIC_API_BASE_URL?.trim() || DEFAULT_API_BASE_URL;
   const normalizedUrl = configuredUrl.replace(/\/+$/, "");
 
-  if (!__DEV__ || Platform.OS === "web") {
+  if (!__DEV__) {
     return normalizedUrl;
   }
 
@@ -48,13 +52,20 @@ const resolveApiBaseUrl = () => {
       return normalizedUrl;
     }
 
+    if (Platform.OS === "web") {
+      if (typeof window !== "undefined" && window.location?.hostname) {
+        url.hostname = window.location.hostname;
+        return url.toString().replace(/\/+$/, "");
+      }
+      return normalizedUrl;
+    }
+
     if (Platform.OS === "android" && !Device.isDevice) {
       url.hostname = "10.0.2.2";
       return url.toString().replace(/\/+$/, "");
     }
 
     const devServerHost = getExpoDevServerHost();
-
     if (devServerHost) {
       url.hostname = devServerHost;
       return url.toString().replace(/\/+$/, "");
@@ -67,10 +78,14 @@ const resolveApiBaseUrl = () => {
 };
 
 const withAuth = () => {
+  const baseURL = resolveApiBaseUrl();
+
   const instance = axios.create({
-    baseURL: resolveApiBaseUrl(),
+    baseURL,
+    withCredentials: true,
     timeout: 210000,
     headers: {
+      Accept: "application/json",
       "Content-Type": "application/json",
     },
   });
@@ -78,41 +93,51 @@ const withAuth = () => {
   instance.interceptors.request.use(
     async (config: InternalAxiosRequestConfig) => {
       try {
-        const token = await safeStorage.getItem("auth_token");
+        const token = await tokenStorage.getItem("auth_token");
+        const headers = AxiosHeaders.from(config.headers);
 
         if (token) {
-          config.headers.Authorization = `Bearer ${token}`;
+          headers.set("Authorization", `Bearer ${token}`);
         }
 
+        // Let the browser/runtime set multipart boundary automatically for FormData uploads
+        if (
+          typeof FormData !== "undefined" &&
+          config.data instanceof FormData
+        ) {
+          headers.delete("Content-Type");
+        }
+
+        config.headers = headers;
         return config;
-      } catch (error) {
+      } catch {
         return config;
       }
     },
   );
 
   instance.interceptors.response.use(
-    (response: AxiosResponse) => {
-      return response;
-    },
+    (response: AxiosResponse) => response,
     async (error) => {
       const status = error?.response?.status ?? error?.status;
       const responseData = error?.response?.data;
 
       if (status === 401) {
-        await safeStorage.removeItem("auth_token");
-        await safeStorage.removeItem("current_user");
+        await tokenStorage.deleteItem("auth_token");
+        await tokenStorage.deleteItem("current_user");
       }
 
-      if (error?.message === "Network Error") {
+      if (
+        !error?.response &&
+        (error?.message === "Network Error" || error?.code === "ERR_NETWORK")
+      ) {
         return Promise.reject(
           new Error(
-            `Network Error: cannot reach API at ${resolveApiBaseUrl()}. Check that the backend is running and your device is on the same network.`,
+            `Network Error: cannot reach API at ${baseURL}. Check that the backend is running and CORS/network settings allow connections.`,
           ),
         );
       }
 
-      // Extract backend error message
       const serverMessage =
         typeof responseData === "string"
           ? responseData
@@ -127,14 +152,14 @@ const withAuth = () => {
           : "An unknown error occurred",
       );
 
-      // Preserve response metadata
       (normalizedError as any).response = error.response;
       (normalizedError as any).status = status;
 
-      // Debug logs
-      console.log("❌ API Error Status:", status);
-      console.log("❌ API Error Data:", responseData);
-      console.log("❌ API Error Message:", normalizedError.message);
+      if (__DEV__) {
+        console.log("❌ API Error Status:", status);
+        console.log("❌ API Error Data:", responseData);
+        console.log("❌ API Error Message:", normalizedError.message);
+      }
 
       return Promise.reject(normalizedError);
     },
@@ -143,6 +168,8 @@ const withAuth = () => {
   return instance;
 };
 
-export const api = axios.create();
+export const api = axios.create({
+  baseURL: resolveApiBaseUrl(),
+});
 
 export const axiosClient = withAuth();

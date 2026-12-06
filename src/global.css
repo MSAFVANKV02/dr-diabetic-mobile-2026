@@ -14,3 +14,38 @@
     sans-serif;
   --font-serif: Georgia, "Times New Roman", serif;
 }
+
+/* Remove default web focus outlines on form fields */
+input,
+textarea,
+select,
+input:focus,
+textarea:focus,
+select:focus,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none !important;
+  outline-style: none !important;
+  box-shadow: none !important;
+}
+
+/* Override browser autofill blue background on web inputs */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+  -webkit-text-fill-color: #0f172a !important;
+  caret-color: #0f172a !important;
+  outline: none !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+/* Grayish backdrop for desktop web */
+html,
+body,
+#root {
+  background-color: #f1f5f9; /* slate-100 */
+  min-height: 100%;
+}

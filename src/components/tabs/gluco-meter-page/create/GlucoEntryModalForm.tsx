@@ -1,5 +1,4 @@
 // components/tabs/gluco-meter-page/create/GlucoEntryModalForm.tsx
-
 import CommonForm from "@/components/global/forms/CommonForm";
 import {
   glucoFormSchema,
@@ -9,6 +8,8 @@ import { IGlucometerRecord } from "@/types/glucometer/glucometer-records-types";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import BottomSheet, {
   BottomSheetBackdrop,
+  BottomSheetFooter,
+  BottomSheetFooterProps,
   BottomSheetScrollView,
 } from "@gorhom/bottom-sheet";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -16,7 +17,13 @@ import { format } from "date-fns";
 import * as Haptics from "expo-haptics";
 import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import { useForm } from "react-hook-form";
-import { Text, TouchableOpacity, useColorScheme, View } from "react-native";
+import {
+  Platform,
+  Text,
+  TouchableOpacity,
+  useColorScheme,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { glucoReadingFormFields } from "./render-gluco-inputs";
 
@@ -38,7 +45,7 @@ export const GlucoEntryModalForm: React.FC<GlucoEntryModalFormProps> = ({
   const insets = useSafeAreaInsets();
   const colorScheme = useColorScheme();
 
-  const snapPoints = useMemo(() => ["76%", "92%"], []);
+  const snapPoints = useMemo(() => ["78%", "94%"], []);
   const bottomSheetRef = useRef<BottomSheet>(null);
 
   const form = useForm<GlucoFormValuesType>({
@@ -65,7 +72,6 @@ export const GlucoEntryModalForm: React.FC<GlucoEntryModalFormProps> = ({
     [],
   );
 
-  // Reset form when opening
   useEffect(() => {
     if (!visible) return;
 
@@ -97,7 +103,6 @@ export const GlucoEntryModalForm: React.FC<GlucoEntryModalFormProps> = ({
     }
   }, [visible, isEdit, initialData, form]);
 
-  // Open / close drawer
   useEffect(() => {
     if (visible) {
       bottomSheetRef.current?.snapToIndex(0);
@@ -110,6 +115,51 @@ export const GlucoEntryModalForm: React.FC<GlucoEntryModalFormProps> = ({
     onSubmitForm(values);
   });
 
+  // Tracks the exact visible bottom edge of the sheet at every snap point
+  const renderFooter = useCallback(
+    (props: BottomSheetFooterProps) => (
+      <BottomSheetFooter
+        {...props}
+        bottomInset={Platform.OS === "web" ? 0 : insets.bottom}
+      >
+        <View className="w-full flex-row items-center gap-3 px-5 py-3 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800">
+          <TouchableOpacity
+            onPress={onClose}
+            className="h-12 flex-1 items-center justify-center rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+          >
+            <Text className="font-semibold text-slate-700 dark:text-slate-300 text-sm">
+              Close
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => {
+              if (Platform.OS !== "web") {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              }
+              form.reset();
+            }}
+            className="h-12 flex-1 items-center justify-center rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+          >
+            <Text className="font-semibold text-slate-700 dark:text-slate-300 text-sm">
+              Reset
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => handleFormSubmit()}
+            className="h-12 flex-[1.5] items-center justify-center rounded-xl bg-primary px-4 shadow-sm"
+          >
+            <Text className="font-bold text-white text-sm">
+              {isEdit ? "Update Result" : "Save Reading"}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </BottomSheetFooter>
+    ),
+    [form, handleFormSubmit, insets.bottom, isEdit, onClose],
+  );
+
   return (
     <BottomSheet
       ref={bottomSheetRef}
@@ -118,6 +168,7 @@ export const GlucoEntryModalForm: React.FC<GlucoEntryModalFormProps> = ({
       enablePanDownToClose
       onClose={onClose}
       backdropComponent={renderBackdrop}
+      footerComponent={renderFooter}
       animationConfigs={{
         damping: 30,
         stiffness: 220,
@@ -136,92 +187,56 @@ export const GlucoEntryModalForm: React.FC<GlucoEntryModalFormProps> = ({
         width: 48,
       }}
     >
-      <View className="flex-1">
-        {/* Header */}
-        <View className="pt-3 pb-3.5 px-5 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800">
-          <View className="flex-row justify-between items-center">
-            <View className="flex-row items-center gap-2.5">
-              <View className="w-8 h-8 rounded-full bg-primary-100 dark:bg-primary-950 items-center justify-center">
-                <MaterialCommunityIcons
-                  name="water-check"
-                  size={18}
-                  color="#0D9488"
-                />
-              </View>
-
-              <Text className="text-base font-bold text-slate-900 dark:text-white">
-                {isEdit
-                  ? "Edit Glucometer Result"
-                  : "Log New Glucometer Result"}
-              </Text>
+      {/* Header */}
+      <View className="pt-3 pb-3.5 px-5 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800">
+        <View className="flex-row justify-between items-center">
+          <View className="flex-row items-center gap-2.5">
+            <View className="w-8 h-8 rounded-full bg-primary-100 dark:bg-primary-950 items-center justify-center">
+              <MaterialCommunityIcons
+                name="water-check"
+                size={18}
+                color="#0D9488"
+              />
             </View>
 
-            <TouchableOpacity
-              onPress={onClose}
-              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-              className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 items-center justify-center"
-            >
-              <Ionicons name="close" size={18} color="#64748B" />
-            </TouchableOpacity>
+            <Text className="text-base font-bold text-slate-900 dark:text-white">
+              {isEdit ? "Edit Glucometer Result" : "Log New Glucometer Result"}
+            </Text>
           </View>
+
+          <TouchableOpacity
+            onPress={onClose}
+            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+            className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 items-center justify-center"
+          >
+            <Ionicons name="close" size={18} color="#64748B" />
+          </TouchableOpacity>
         </View>
-
-        {/* Form */}
-        <BottomSheetScrollView
-          style={{ flex: 1 }}
-          contentContainerStyle={{
-            paddingHorizontal: 20,
-            paddingTop: 16,
-            paddingBottom: 32 + insets.bottom,
-          }}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-        >
-          <View className="gap-4">
-            <CommonForm
-              form={form}
-              formFields={glucoReadingFormFields(form)}
-              handleSubmit={onSubmitForm}
-              className="gap-4 p-0 rounded-none"
-              childrenClassName="border-none "
-              containerClassName=" border-none"
-            />
-
-            {/* Action Buttons */}
-            <View className="flex-row justify-end items-center gap-3 mt-2 pt-3 border-t border-slate-100 dark:border-slate-800">
-              <TouchableOpacity
-                onPress={onClose}
-                className="h-12 items-center justify-center rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-5"
-              >
-                <Text className="font-semibold text-slate-700 dark:text-slate-300 text-sm">
-                  Close
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                onPress={() => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                  form.reset();
-                }}
-                className="h-12 items-center justify-center rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-5"
-              >
-                <Text className="font-semibold text-slate-700 dark:text-slate-300 text-sm">
-                  Reset
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                onPress={() => handleFormSubmit()}
-                className="h-12 flex-1 items-center justify-center rounded-xl bg-primary px-6 shadow-sm"
-              >
-                <Text className="font-bold text-white text-sm">
-                  {isEdit ? "Update Result" : "Save Reading"}
-                </Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </BottomSheetScrollView>
       </View>
+
+      {/* Form — paddingBottom: 96 prevents the last input from hiding behind BottomSheetFooter */}
+      <BottomSheetScrollView
+        contentContainerStyle={{
+          paddingHorizontal: 20,
+          paddingTop: 16,
+          paddingBottom: 96 + insets.bottom,
+        }}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        <CommonForm
+          form={form}
+          formFields={glucoReadingFormFields(form)}
+          handleSubmit={onSubmitForm}
+          className="gap-4 p-0 rounded-none"
+          childrenClassName="border-none"
+          containerClassName="min-h-0 border-none"
+          submitContainerClassName="hidden"
+          showBackButton={false}
+          showCancelButton={false}
+          showMainSubmit={false}
+        />
+      </BottomSheetScrollView>
     </BottomSheet>
   );
 };

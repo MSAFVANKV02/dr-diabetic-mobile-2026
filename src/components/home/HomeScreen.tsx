@@ -13,6 +13,7 @@ import {
 } from "react-native";
 
 import ParallaxScrollView from "@/components/ParallaxScrollView";
+import { useAppSelector } from "@/providers/redux/hook";
 
 interface MedicationItem {
   id: string;
@@ -23,7 +24,17 @@ interface MedicationItem {
   type: "insulin" | "pill";
 }
 
+const getGreeting = () => {
+  const hour = new Date().getHours();
+  if (hour >= 5 && hour < 12) return "Good Morning";
+  if (hour >= 12 && hour < 17) return "Good Afternoon"; // or "Good Noon"
+  if (hour >= 17 && hour < 21) return "Good Evening";
+  return "Good Night";
+};
+
 export default function HomeScreen() {
+  const { user, isLoading } = useAppSelector((state) => state.auth);
+
   const [glucoseReading, setGlucoseReading] = useState({
     value: 118,
     unit: "mg/dL",
@@ -170,7 +181,10 @@ export default function HomeScreen() {
                 </Text>
               </View>
               <Text className="text-white text-2xl font-bold">
-                Good Morning, Patient
+                {getGreeting()},
+              </Text>
+              <Text className="text-white text-xl">
+                {user?.fullName || "Patient"}
               </Text>
               <Text className="text-teal-100 text-xs mt-0.5">
                 {format(new Date(), "EEEE, MMMM d, yyyy")}

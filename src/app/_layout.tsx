@@ -14,6 +14,7 @@ import ReduxProviders from "@/providers/redux/ReduxProviders";
 import "react-native-reanimated";
 import "../global.css";
 import AppToast from "@/components/ui/toast/ToastHost";
+import { Platform, View } from "react-native";
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
@@ -22,18 +23,28 @@ export default function RootLayout() {
     SpaceMono: require("../../assets/fonts/SpaceMono-Regular.ttf"),
   });
 
+  const isWeb = Platform.OS === "web";
+
   if (!loaded) return null;
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <ReduxProviders>
-        <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
-          <ReactQueryClientProvider>
-            <AuthGuard />
+        {/* <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}> */}
+        <ReactQueryClientProvider>
+          <AuthGuard />
+          <View
+            className={`flex-1 ${
+              isWeb
+                ? "w-full max-w-screen-sm mx-auto bg-white overflow-hidden border border-gray-100"
+                : ""
+            }`}
+          >
             <Slot screenOptions={{ headerShown: false }} />
-            <StatusBar style="auto" />
-          </ReactQueryClientProvider>
-        </ThemeProvider>
+          </View>
+          <StatusBar style="auto" />
+        </ReactQueryClientProvider>
+        {/* </ThemeProvider> */}
       </ReduxProviders>
 
       <AppToast />

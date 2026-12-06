@@ -1,6 +1,8 @@
 import { axiosClient } from "@/services/axios";
+import { tokenStorage } from "@/services/storage";
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import * as SecureStore from "expo-secure-store";
+import { Platform } from "react-native";
 
 // ================= TYPES =================
 
@@ -16,7 +18,7 @@ export interface IUserType {
 }
 
 interface AuthState {
-  IUserType: IUserType | null;
+  user: IUserType | null;
   isAuthenticated: boolean;
   isLoading: boolean;
   isInitialized: boolean;
@@ -44,7 +46,7 @@ interface AuthResponse {
 // ================= INITIAL STATE =================
 
 const initialState: AuthState = {
-  IUserType: null,
+  user: null,
   isAuthenticated: false,
   isLoading: false,
   isInitialized: false,
@@ -97,7 +99,7 @@ export const loginUserAction = createAsyncThunk<
     const IUserType = data.IUserType || data;
 
     if (token) {
-      await SecureStore.setItemAsync("auth_token", token);
+      await tokenStorage.setItem("auth_token", token);
     }
 
     return {
@@ -130,20 +132,21 @@ export const getCurrentUerAction = createAsyncThunk<
   { rejectValue: string }
 >("auth/currentIUserType", async (_, { rejectWithValue }) => {
   try {
-    const token = await SecureStore.getItemAsync("auth_token");
+    const token = await tokenStorage.getItem("auth_token");
 
-    if (!token) {
+    // On native mobile, require a stored token; on web, rely on the HttpOnly cookie
+    if (Platform.OS !== "web" && !token) {
       return rejectWithValue("No authentication token found");
     }
 
-    const response = await axiosClient.get("/auth/user/logged");
-
-    console.log(response, "logged api response");
+    // Check whether your backend route is "/api/auth/user/checking-auth" or "/auth/user/checking-auth"
+    const response = await axiosClient.get("/api/auth/user/checking-auth", {
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    });
 
     return response.data.data as IUserType;
   } catch (error: any) {
-    await SecureStore.deleteItemAsync("auth_token");
-
+    await tokenStorage.deleteItem("auth_token");
     return rejectWithValue(error.response?.data?.message || "Session expired");
   }
 });
@@ -156,12 +159,10 @@ export const logoutUserAction = createAsyncThunk<
   { rejectValue: string }
 >("auth/logout", async (_, { rejectWithValue }) => {
   try {
-    await axiosClient.post("/auth/user/signOut");
+    await axiosClient.post("/api/auth/user/logout");
   } catch (error: any) {
     const message =
-      error?.response?.data?.message ||
-      error?.message ||
-      "Failed to sign out";
+      error?.response?.data?.message || error?.message || "Failed to sign out";
     return rejectWithValue(message);
   } finally {
     await SecureStore.deleteItemAsync("auth_token");
@@ -179,7 +180,7 @@ const authSlice = createSlice({
   reducers: {
     // Set IUserType after login, profile update, etc.
     setIUserType: (state, action: PayloadAction<IUserType | null>) => {
-      state.IUserType = action.payload;
+      state.user = action.payload;
       state.isAuthenticated = !!action.payload;
     },
 
@@ -211,7 +212,7 @@ const authSlice = createSlice({
       })
       .addCase(loginUserAction.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.IUserType = action.payload.IUserType;
+        state.user = action.payload.IUserType;
         state.isAuthenticated = true;
         state.isInitialized = true;
       })
@@ -226,12 +227,12 @@ const authSlice = createSlice({
       })
       .addCase(getCurrentUerAction.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.IUserType = action.payload;
+        state.user = action.payload;
         state.isAuthenticated = true;
         state.isInitialized = true;
       })
       .addCase(getCurrentUerAction.rejected, (state) => {
-        state.IUserType = null;
+        state.user = null;
         state.isAuthenticated = false;
         state.isLoading = false;
         state.isInitialized = true;
@@ -243,14 +244,14 @@ const authSlice = createSlice({
         state.error = null;
       })
       .addCase(logoutUserAction.fulfilled, (state) => {
-        state.IUserType = null;
+        state.user = null;
         state.isAuthenticated = false;
         state.isInitialized = true;
         state.isLoading = false;
         state.error = null;
       })
       .addCase(logoutUserAction.rejected, (state) => {
-        state.IUserType = null;
+        state.user = null;
         state.isAuthenticated = false;
         state.isInitialized = true;
         state.isLoading = false;

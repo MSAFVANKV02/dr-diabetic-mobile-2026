@@ -16,7 +16,7 @@ const ProfilePage: React.FC = () => {
   const dispatch = useAppDispatch();
   const queryClient = useQueryClient();
 
-  const { IUserType: user, isLoading } = useAppSelector((state) => state.auth);
+  const { user, isLoading } = useAppSelector((state) => state.auth);
   const roleLabel = formatRoleLabel(user?.role);
 
   const handleLogout = async () => {
